@@ -1,0 +1,11 @@
+{
+  "manifest": "data/zellige_pilot.csv",
+  "source_dir": "data/raw/wikimedia",
+  "output_dir": "results/telea_pilot",
+  "image_size": 128,
+  "seed": 42,
+  "radius": 3.0,
+  "coverages": [0.10, 0.20, 0.40],
+  "mask_shapes": ["square", "center", "irregular"],
+  "preview_sample": "wm-49717188"
+}

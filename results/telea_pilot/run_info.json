@@ -1,0 +1,27 @@
+{
+  "config": {
+    "manifest": "data/zellige_pilot.csv",
+    "source_dir": "data/raw/wikimedia",
+    "output_dir": "results/telea_pilot",
+    "image_size": 128,
+    "seed": 42,
+    "radius": 3.0,
+    "coverages": [
+      0.1,
+      0.2,
+      0.4
+    ],
+    "mask_shapes": [
+      "square",
+      "center",
+      "irregular"
+    ],
+    "preview_sample": "wm-49717188"
+  },
+  "split": "test",
+  "platform": "Windows",
+  "python": "3.11.9",
+  "opencv": "5.1.0",
+  "numpy": "2.4.6",
+  "pillow": "12.3.0"
+}

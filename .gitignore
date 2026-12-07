@@ -1,0 +1,5 @@
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+data/raw/
+Projet_etudiant_IA_generative_visuelle.pdf
