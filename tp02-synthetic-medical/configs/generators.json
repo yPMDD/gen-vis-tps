@@ -1,0 +1,20 @@
+{
+  "dataset": "data/raw/dermamnist_64.npz",
+  "checkpoint": "checkpoints/generators.pt",
+  "synthetic": "data/raw/synthetic.npz",
+  "results": "results",
+  "seed": 42,
+  "batch_size": 96,
+  "cvae_epochs": 16,
+  "gan_epochs": 20,
+  "cvae_width": 24,
+  "gan_width": 32,
+  "cvae_latent": 48,
+  "gan_latent": 64,
+  "cvae_lr": 0.0006,
+  "cvae_beta": 0.025,
+  "gan_lr": 0.0002,
+  "discriminator_lr": 0.0003,
+  "ema_decay": 0.995,
+  "samples_per_class": 300
+}

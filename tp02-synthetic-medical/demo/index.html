@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Dermoscopie synthétique</title>
+  <style>
+    :root{font-family:system-ui,sans-serif;color:#1f2a42;background:#eef0f7;--accent:#383698;--muted:#4a586f;--line:#c7cde5}
+    *{box-sizing:border-box}body{margin:0}main{max-width:1136px;margin:0 auto;padding:50px 24px}
+    h1{margin:0 0 12px;font-size:clamp(2.1rem,6vw,4.1rem);line-height:1.05;letter-spacing:-.058em}h2{margin:0 0 8px;font-size:1.22rem}
+    p{color:var(--muted);line-height:1.5;margin-top:0}header{margin-bottom:30px}
+    form{display:grid;grid-template-columns:minmax(220px,2fr) minmax(135px,1fr) 95px auto;align-items:end;gap:14px;padding:18px;border:1px solid var(--line);border-radius:14px;background:#fff}
+    label{display:flex;flex-direction:column;gap:6px;font-size:.86rem;font-weight:650}
+    input,select,button{background:#fcfdff;border:1px solid var(--line);border-radius:8px;color:inherit;font:inherit;min-height:42px;padding:8px 10px;min-width:0}
+    button{color:#fff;background:var(--accent);border-color:var(--accent);font-weight:700;cursor:pointer}button:disabled{opacity:.55;cursor:default}
+    section{margin-top:32px}.status{min-height:1.5em}.images{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+    figure{margin:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}img{display:block;width:100%;height:auto;image-rendering:pixelated}figcaption{padding:10px 12px;font-size:.9rem}a{color:var(--accent)}
+    @media(max-width:850px){form{grid-template-columns:repeat(2,minmax(0,1fr))}.images{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:480px){main{padding:25px 14px}form{grid-template-columns:1fr}.images{gap:6px}}
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Dermoscopie synthétique</h1>
+      <p>Choisissez une classe DermaMNIST et comparez les échantillons du CVAE et du GAN conditionnel.</p>
+    </header>
+    <form id="options">
+      <label for="condition">Classe<select id="condition">__CLASS_OPTIONS__</select></label>
+      <label for="method">Générateur<select id="method"><option value="cvae">CVAE</option><option value="gan">GAN conditionnel</option></select></label>
+      <label for="seed">Graine<input id="seed" type="number" min="0" max="4294967295" value="42" required></label>
+      <button type="submit" id="generate">Générer 4 images</button>
+    </form>
+    <section aria-labelledby="result-heading">
+      <h2 id="result-heading">Échantillons</h2>
+      <p class="status" id="status" role="status">Images synthétiques pour l’expérimentation. Usage clinique exclu.</p>
+      <div class="images" id="images"></div>
+    </section>
+  </main>
+  <script>
+    const form = document.querySelector('#options');
+    const button = document.querySelector('#generate');
+    const condition = document.querySelector('#condition');
+    const method = document.querySelector('#method');
+    const seed = document.querySelector('#seed');
+    const status = document.querySelector('#status');
+    const images = document.querySelector('#images');
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      button.disabled = true;
+      status.textContent = 'Génération en cours…';
+      images.replaceChildren();
+      try {
+        const request = {method:method.value, label:Number(condition.value), seed:Number(seed.value)};
+        const response = await fetch('/generate', {
+          method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(request)
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error);
+        result.images.forEach((source, index) => {
+          const card = document.createElement('figure');
+          const picture = new Image();
+          picture.src = source;
+          picture.alt = `Image synthétique ${index + 1}, ${result.label}, ${result.method}`;
+          const caption = document.createElement('figcaption');
+          const link = document.createElement('a');
+          link.href = source;
+          link.download = `synthetique-${request.method}-${request.label}-${request.seed}-${index + 1}.png`;
+          link.textContent = `Télécharger l’image ${index + 1}`;
+          caption.append(link);
+          card.append(picture, caption);
+          images.append(card);
+        });
+        status.textContent = `${result.label} · ${result.method} · 4 images synthétiques`;
+      } catch (error) {
+        status.textContent = error.message;
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

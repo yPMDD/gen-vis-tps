@@ -1,0 +1,310 @@
+{
+  "config": {
+    "dataset": "data/raw/dermamnist_64.npz",
+    "checkpoint": "checkpoints/generators.pt",
+    "synthetic": "data/raw/synthetic.npz",
+    "results": "results",
+    "seed": 42,
+    "batch_size": 96,
+    "cvae_epochs": 16,
+    "gan_epochs": 20,
+    "cvae_width": 24,
+    "gan_width": 32,
+    "cvae_latent": 48,
+    "gan_latent": 64,
+    "cvae_lr": 0.0006,
+    "cvae_beta": 0.025,
+    "gan_lr": 0.0002,
+    "discriminator_lr": 0.0003,
+    "ema_decay": 0.995,
+    "samples_per_class": 300
+  },
+  "device": "NVIDIA GeForce RTX 2060 SUPER",
+  "torch": "2.11.0+cu128",
+  "train_images": 7007,
+  "train_class_counts": [
+    228,
+    359,
+    769,
+    80,
+    779,
+    4693,
+    99
+  ],
+  "peak_vram_mib": 718.61,
+  "runtime_seconds": 104.72,
+  "generated_per_method": {
+    "cvae": 2100,
+    "gan": 2100
+  },
+  "history": [
+    {
+      "method": "cvae",
+      "epoch": 1,
+      "seconds": 4.93,
+      "loss": 0.149434,
+      "reconstruction": 0.1439256,
+      "kl": 1.1016912
+    },
+    {
+      "method": "cvae",
+      "epoch": 2,
+      "seconds": 1.99,
+      "loss": 0.1048486,
+      "reconstruction": 0.0939996,
+      "kl": 1.0849006
+    },
+    {
+      "method": "cvae",
+      "epoch": 3,
+      "seconds": 2.01,
+      "loss": 0.1027033,
+      "reconstruction": 0.0894207,
+      "kl": 0.8855093
+    },
+    {
+      "method": "cvae",
+      "epoch": 4,
+      "seconds": 2.04,
+      "loss": 0.1025956,
+      "reconstruction": 0.0874838,
+      "kl": 0.7555924
+    },
+    {
+      "method": "cvae",
+      "epoch": 5,
+      "seconds": 2.11,
+      "loss": 0.1034077,
+      "reconstruction": 0.0867754,
+      "kl": 0.6652906
+    },
+    {
+      "method": "cvae",
+      "epoch": 6,
+      "seconds": 2.03,
+      "loss": 0.0993378,
+      "reconstruction": 0.0838538,
+      "kl": 0.6193607
+    },
+    {
+      "method": "cvae",
+      "epoch": 7,
+      "seconds": 2.03,
+      "loss": 0.0979098,
+      "reconstruction": 0.0825969,
+      "kl": 0.6125152
+    },
+    {
+      "method": "cvae",
+      "epoch": 8,
+      "seconds": 2.03,
+      "loss": 0.0955554,
+      "reconstruction": 0.079951,
+      "kl": 0.6241745
+    },
+    {
+      "method": "cvae",
+      "epoch": 9,
+      "seconds": 2.04,
+      "loss": 0.0933539,
+      "reconstruction": 0.0776382,
+      "kl": 0.6286294
+    },
+    {
+      "method": "cvae",
+      "epoch": 10,
+      "seconds": 2.17,
+      "loss": 0.0920225,
+      "reconstruction": 0.0763883,
+      "kl": 0.6253662
+    },
+    {
+      "method": "cvae",
+      "epoch": 11,
+      "seconds": 2.02,
+      "loss": 0.0924726,
+      "reconstruction": 0.0766209,
+      "kl": 0.6340704
+    },
+    {
+      "method": "cvae",
+      "epoch": 12,
+      "seconds": 2.05,
+      "loss": 0.0920668,
+      "reconstruction": 0.0764266,
+      "kl": 0.6256064
+    },
+    {
+      "method": "cvae",
+      "epoch": 13,
+      "seconds": 2.05,
+      "loss": 0.0916777,
+      "reconstruction": 0.076035,
+      "kl": 0.6257052
+    },
+    {
+      "method": "cvae",
+      "epoch": 14,
+      "seconds": 2.04,
+      "loss": 0.0898117,
+      "reconstruction": 0.0739672,
+      "kl": 0.6337799
+    },
+    {
+      "method": "cvae",
+      "epoch": 15,
+      "seconds": 2.04,
+      "loss": 0.0900246,
+      "reconstruction": 0.0744229,
+      "kl": 0.624069
+    },
+    {
+      "method": "cvae",
+      "epoch": 16,
+      "seconds": 2.07,
+      "loss": 0.089539,
+      "reconstruction": 0.0738242,
+      "kl": 0.6285943
+    },
+    {
+      "method": "gan",
+      "epoch": 1,
+      "seconds": 6.65,
+      "generator_loss": 0.2952586,
+      "discriminator_loss": 1.7780737
+    },
+    {
+      "method": "gan",
+      "epoch": 2,
+      "seconds": 3.32,
+      "generator_loss": 0.2230204,
+      "discriminator_loss": 1.9791551
+    },
+    {
+      "method": "gan",
+      "epoch": 3,
+      "seconds": 3.31,
+      "generator_loss": 0.0806919,
+      "discriminator_loss": 1.9643344
+    },
+    {
+      "method": "gan",
+      "epoch": 4,
+      "seconds": 3.3,
+      "generator_loss": 0.0903752,
+      "discriminator_loss": 1.9492438
+    },
+    {
+      "method": "gan",
+      "epoch": 5,
+      "seconds": 3.11,
+      "generator_loss": -0.0142046,
+      "discriminator_loss": 1.9625763
+    },
+    {
+      "method": "gan",
+      "epoch": 6,
+      "seconds": 3.17,
+      "generator_loss": -0.0792132,
+      "discriminator_loss": 1.9609497
+    },
+    {
+      "method": "gan",
+      "epoch": 7,
+      "seconds": 3.6,
+      "generator_loss": -0.1966976,
+      "discriminator_loss": 1.9766202
+    },
+    {
+      "method": "gan",
+      "epoch": 8,
+      "seconds": 3.14,
+      "generator_loss": -0.1757159,
+      "discriminator_loss": 1.9709717
+    },
+    {
+      "method": "gan",
+      "epoch": 9,
+      "seconds": 2.91,
+      "generator_loss": -0.1926698,
+      "discriminator_loss": 1.9697932
+    },
+    {
+      "method": "gan",
+      "epoch": 10,
+      "seconds": 2.96,
+      "generator_loss": -0.1927419,
+      "discriminator_loss": 1.9611218
+    },
+    {
+      "method": "gan",
+      "epoch": 11,
+      "seconds": 3.47,
+      "generator_loss": -0.2076082,
+      "discriminator_loss": 1.9641616
+    },
+    {
+      "method": "gan",
+      "epoch": 12,
+      "seconds": 3.08,
+      "generator_loss": -0.260415,
+      "discriminator_loss": 1.9726441
+    },
+    {
+      "method": "gan",
+      "epoch": 13,
+      "seconds": 2.99,
+      "generator_loss": -0.2968337,
+      "discriminator_loss": 1.9669451
+    },
+    {
+      "method": "gan",
+      "epoch": 14,
+      "seconds": 2.89,
+      "generator_loss": -0.3117194,
+      "discriminator_loss": 1.9658071
+    },
+    {
+      "method": "gan",
+      "epoch": 15,
+      "seconds": 2.93,
+      "generator_loss": -0.3719148,
+      "discriminator_loss": 1.9617853
+    },
+    {
+      "method": "gan",
+      "epoch": 16,
+      "seconds": 2.98,
+      "generator_loss": -0.3488355,
+      "discriminator_loss": 1.9608395
+    },
+    {
+      "method": "gan",
+      "epoch": 17,
+      "seconds": 2.89,
+      "generator_loss": -0.3746209,
+      "discriminator_loss": 1.9621737
+    },
+    {
+      "method": "gan",
+      "epoch": 18,
+      "seconds": 2.93,
+      "generator_loss": -0.3589591,
+      "discriminator_loss": 1.9624759
+    },
+    {
+      "method": "gan",
+      "epoch": 19,
+      "seconds": 3.17,
+      "generator_loss": -0.4085093,
+      "discriminator_loss": 1.9569278
+    },
+    {
+      "method": "gan",
+      "epoch": 20,
+      "seconds": 3.41,
+      "generator_loss": -0.4930844,
+      "discriminator_loss": 1.9567982
+    }
+  ]
+}

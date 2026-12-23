@@ -1,0 +1,11 @@
+{
+  "real_data": "data/raw/dermamnist_64.npz",
+  "synthetic_data": "data/raw/synthetic.npz",
+  "output_dir": "results",
+  "checkpoint": "checkpoints/classifiers.pt",
+  "batch_size": 128,
+  "epochs": 10,
+  "learning_rate": 0.001,
+  "rare_additions": 300,
+  "seeds": [172, 411]
+}

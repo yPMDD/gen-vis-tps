@@ -5,3 +5,4 @@ Seven local projects in course order. The [execution plan](EXECUTION_PLAN.md) li
 | TP | Project folder |
 | --- | --- |
 | 1 | [Heritage inpainting](tp01-heritage-inpainting/) |
+| 2 | [Controlled synthetic dermoscopy](tp02-synthetic-medical/) |
