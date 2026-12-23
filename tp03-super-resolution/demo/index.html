@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Super-résolution interactive</title>
+  <style>
+    :root{font-family:system-ui,sans-serif;color:#25212a;background:#f4f1eb;--muted:#625960;--stroke:#d9d0cb;--accent:#783c32;--zoom:1}
+    *{box-sizing:border-box}body{margin:0}main{max-width:1216px;margin:auto;padding:36px 24px}h1{font:normal clamp(2.2rem,6vw,4rem)/1.03 Georgia,serif;letter-spacing:-.048em;margin:0 0 10px}h2{font-size:1rem;margin:0}p{margin:0;color:var(--muted);line-height:1.5}
+    header{margin-bottom:23px}.controls{display:grid;grid-template-columns:minmax(190px,1.35fr) minmax(85px,.45fr) minmax(148px,.8fr) auto;gap:12px;align-items:end;border:1px solid var(--stroke);background:#fdfbf8;padding:14px;border-radius:14px}
+    label{display:flex;flex-direction:column;gap:5px;font-size:.87rem;font-weight:650}select,button,input::file-selector-button{border:1px solid var(--stroke);border-radius:7px;color:inherit;background:#fffdfb;font:inherit;padding:.6rem;min-height:38px}
+    input[type=file]{min-width:0;max-width:100%;min-height:38px;font:inherit}button{background:var(--accent);color:white;border-color:var(--accent);font-weight:700;cursor:pointer}button:disabled{opacity:.55;cursor:default}
+    .toolbar{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:14px 0}.toolbar label{flex-direction:row;align-items:center;gap:7px;white-space:nowrap}.toolbar input{max-width:104px;accent-color:var(--accent)}
+    .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}.grid:has(figure:only-child){grid-template-columns:minmax(0,470px)}figure{margin:0;border:1px solid var(--stroke);border-radius:10px;background:#fffdfb;overflow:hidden}.image-scroll{width:100%;height:clamp(180px,25vw,355px);overflow:auto;background:#eae3db}.image-scroll img{width:calc(100% * var(--zoom));display:block;image-rendering:pixelated}
+    figcaption{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:10px 8px;font-size:.84rem}a{color:var(--accent)}#status{font-size:.9rem}
+    @media(max-width:830px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.controls{grid-template-columns:repeat(2,minmax(0,1fr))}.image-scroll{height:clamp(140px,39vw,330px)}}
+    @media(max-width:480px){main{padding:25px 12px}.toolbar{align-items:flex-start;flex-direction:column}.controls{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Super-résolution</h1>
+      <p>Agrandissez une petite image et examinez les détails produits par chaque méthode.</p>
+    </header>
+    <form class="controls" id="controls">
+      <label for="upload">Image basse résolution<input id="upload" type="file" accept="image/*"></label>
+      <label for="scale">Facteur<select id="scale"><option value="2">×2</option><option value="4">×4</option></select></label>
+      <label for="method">Méthode<select id="method"><option value="all">Comparer les quatre</option><option value="bicubic">Bicubique</option><option value="cnn">CNN</option><option value="gan">GAN</option><option value="diffusion">Diffusion légère</option></select></label>
+      <button id="run" type="submit" disabled>Agrandir</button>
+    </form>
+    <div class="toolbar">
+      <p id="status" role="status">Chargez une image pour commencer.</p>
+      <label for="zoom">Zoom d’examen <input id="zoom" type="range" min="1" max="4" step="0.25" value="1"><output id="zoom-value">×1</output></label>
+    </div>
+    <div id="outputs" class="grid" aria-label="Résultats de super-résolution"></div>
+  </main>
+  <script>
+    const upload = document.querySelector('#upload');
+    const scale = document.querySelector('#scale');
+    const method = document.querySelector('#method');
+    const run = document.querySelector('#run');
+    const status = document.querySelector('#status');
+    const outputs = document.querySelector('#outputs');
+    const zoom = document.querySelector('#zoom');
+    const canvas = document.createElement('canvas');
+    const maxSide = __MAX_SIDE__;
+    let imageReady = false;
+
+    zoom.addEventListener('input', () => {
+      document.documentElement.style.setProperty('--zoom', zoom.value);
+      document.querySelector('#zoom-value').value = '×' + zoom.value.replace('.', ',');
+    });
+
+    upload.addEventListener('change', async () => {
+      if (!upload.files.length) return;
+      imageReady = false;
+      run.disabled = true;
+      outputs.replaceChildren();
+      try {
+        const source = await createImageBitmap(upload.files[0]);
+        const ratio = Math.min(1, maxSide / Math.max(source.width, source.height));
+        canvas.width = Math.max(1, Math.round(source.width * ratio));
+        canvas.height = Math.max(1, Math.round(source.height * ratio));
+        canvas.getContext('2d').drawImage(source, 0, 0, canvas.width, canvas.height);
+        source.close();
+        imageReady = true;
+        status.textContent = (ratio < 1 ? `Image d’entrée redimensionnée pour la démo : ` : `Entrée : `) + `${canvas.width} × ${canvas.height} px.`;
+      } catch {
+        status.textContent = 'Choisissez une image que le navigateur peut lire.';
+      } finally {
+        run.disabled = !imageReady;
+      }
+    });
+
+    document.querySelector('#controls').addEventListener('submit', async event => {
+      event.preventDefault();
+      if (!imageReady) return;
+      run.disabled = true;
+      upload.disabled = true;
+      outputs.replaceChildren();
+      status.textContent = 'Calcul des images agrandies…';
+      try {
+        const factor = Number(scale.value);
+        const response = await fetch('/upscale', {method:'POST', headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({image:canvas.toDataURL('image/png').split(',')[1], scale:factor, method:method.value})});
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error);
+        for (const item of data.outputs) {
+          const figure = document.createElement('figure');
+          const preview = document.createElement('div');
+          preview.className = 'image-scroll';
+          const image = new Image();
+          image.src = item.image;
+          image.alt = `${item.label}, image agrandie ×${factor}`;
+          preview.append(image);
+          const caption = document.createElement('figcaption');
+          const name = document.createElement('strong');
+          name.textContent = item.label;
+          const link = document.createElement('a');
+          link.href = item.image;
+          link.download = `${item.name}-x${factor}.png`;
+          link.textContent = 'PNG';
+          link.setAttribute('aria-label', `Télécharger le PNG ${item.label}`);
+          caption.append(name, link);
+          figure.append(preview, caption);
+          outputs.append(figure);
+        }
+        status.textContent = `${data.width} × ${data.height} px · agrandissement ×${factor}.`;
+      } catch (error) {
+        status.textContent = error.message;
+      } finally {
+        run.disabled = false;
+        upload.disabled = false;
+      }
+    });
+
+    outputs.addEventListener('scroll', event => {
+      if (!event.target.classList.contains('image-scroll')) return;
+      for (const other of outputs.querySelectorAll('.image-scroll')) {
+        if (other === event.target) continue;
+        other.scrollLeft = event.target.scrollLeft;
+        other.scrollTop = event.target.scrollTop;
+      }
+    }, true);
+  </script>
+</body>
+</html>

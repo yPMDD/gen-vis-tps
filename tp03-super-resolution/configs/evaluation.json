@@ -1,0 +1,9 @@
+{
+  "model_config": "configs/models.json",
+  "data_root": "data/raw",
+  "output_dir": "results",
+  "test_splits": ["Set5", "Set14"],
+  "scales": [2, 4],
+  "seed": 42,
+  "lpips_backbone": "squeeze"
+}
