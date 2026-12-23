@@ -1,0 +1,44 @@
+{
+  "split": "test",
+  "crops": 147,
+  "method_cases": 3969,
+  "config": {
+    "manifest": "data/zellige_final.csv",
+    "source_dir": "data/raw/wikimedia",
+    "output_dir": "results/benchmark",
+    "checkpoint": "checkpoints/inpainting.pt",
+    "image_size": 128,
+    "seed": 42,
+    "radius": 3.0,
+    "coverages": [
+      0.1,
+      0.2,
+      0.4
+    ],
+    "mask_shapes": [
+      "square",
+      "center",
+      "irregular"
+    ],
+    "preview_sample": "wm-49717188",
+    "batch_size": 16,
+    "training_masks_per_crop": 3,
+    "learning_rate": 0.0005,
+    "gan_epochs": 12,
+    "vq_epochs": 18,
+    "prior_epochs": 12,
+    "gan_channels": 24,
+    "vq_channels": 32,
+    "codes": 32,
+    "embedding_dim": 24,
+    "prior_channels": 32,
+    "prior_layers": 4
+  },
+  "device": "NVIDIA GeForce RTX 2060 SUPER",
+  "torch": "2.11.0+cu128",
+  "opencv": "5.1.0",
+  "numpy": "2.4.6",
+  "pillow": "12.3.0",
+  "peak_vram_mib": 36.95,
+  "peak_reserved_vram_mib": 48.0
+}

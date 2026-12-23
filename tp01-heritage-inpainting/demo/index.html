@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zellige inpainting</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root {font-family:system-ui,sans-serif;color:#172b26;background:#f3f3e9;--green:#174d40;--line:#cad5c9;--muted:#53665e}
+    * {box-sizing:border-box}
+    body {margin:0}
+    main {width:min(1120px,100% - 48px);margin:48px auto}
+    h1 {font-size:clamp(2.3rem,6vw,4.2rem);font-family:Georgia,serif;font-weight:normal;letter-spacing:-.055em;line-height:1;margin:0 0 12px}
+    h2 {font-size:1.08rem;margin:0 0 12px}
+    header p {margin:0 0 28px}
+    p, .field {color:var(--muted);line-height:1.5}
+    .workbench {display:grid;grid-template-columns:minmax(275px, 370px) 1fr;gap:22px;align-items:start}
+    .panel {border:1px solid var(--line);border-radius:14px;background:#fcfcf5;padding:18px}
+    .controls {display:flex;justify-content:space-between;gap:8px;align-items:center;margin-block:12px}
+    .field {display:flex;align-items:center;gap:7px;font-size:.83rem}
+    .seed {width:7ch}
+    input[type=file] {width:100%;font:inherit;font-size:.85rem}
+    input[type=file]::file-selector-button, button {border:1px solid var(--line);border-radius:7px;padding:.55em .7em;background:#f4f6ee;color:inherit;font:inherit;cursor:pointer}
+    button:disabled {cursor:default;opacity:.5}
+    .run {background:var(--green);color:#fff;border-color:var(--green);font-weight:650;width:100%;padding:.7em}
+    .canvas {position:relative;aspect-ratio:1;background:#e4e9dc;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+    canvas {display:block;width:100%;height:100%;image-rendering:pixelated}
+    #marked {position:absolute;inset:0;touch-action:none;cursor:crosshair}
+    .placeholder {position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;color:var(--muted);font-size:.9rem}
+    .placeholder[hidden] {display:none}
+    .status {min-height:1.5em;margin:0 0 12px;font-size:.91rem}
+    .results {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    figure {margin:0;display:grid;gap:6px;font-size:.85rem}
+    figure img {width:100%;height:auto;aspect-ratio:1;display:block;background:#e4e9dc;border-radius:8px;image-rendering:pixelated}
+    figure a {color:var(--green)}
+    @media(max-width:720px){main{width:min(100% - 24px,550px);margin:24px auto}.workbench{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Zellige inpainting</h1>
+      <p>Upload a tile photo and paint over the area you want to complete.</p>
+    </header>
+    <div class="workbench">
+      <section class="panel" aria-labelledby="input-heading">
+        <h2 id="input-heading">Image and mask</h2>
+        <input id="upload" type="file" accept="image/*" aria-label="Upload tile photo">
+        <div class="controls">
+          <label class="field" for="brush">Brush <input id="brush" type="range" min="2" max="32" value="15"></label>
+          <button id="clear" type="button" disabled>Clear mask</button>
+        </div>
+        <div class="canvas">
+          <canvas id="photo" width="__IMAGE_SIZE__" height="__IMAGE_SIZE__" aria-label="Uploaded photo"></canvas>
+          <canvas id="marked" width="__IMAGE_SIZE__" height="__IMAGE_SIZE__" aria-label="Paint the damaged area"></canvas>
+          <span class="placeholder" id="empty">Upload a photo to begin</span>
+        </div>
+        <div class="controls">
+          <label class="field" for="seed">Seed <input id="seed" class="seed" type="number" min="0" max="4294967295" value="42"></label>
+        </div>
+        <button id="run" class="run" type="button" disabled>Generate 4 completions</button>
+      </section>
+      <section class="panel" aria-labelledby="results-heading">
+        <h2 id="results-heading">Completions</h2>
+        <p id="status" class="status" role="status">Generated details are proposals for the missing region.</p>
+        <div id="results" class="results"></div>
+      </section>
+    </div>
+  </main>
+  <script>
+    const upload = document.querySelector('#upload');
+    const photo = document.querySelector('#photo');
+    const marked = document.querySelector('#marked');
+    const brush = document.querySelector('#brush');
+    const clear = document.querySelector('#clear');
+    const run = document.querySelector('#run');
+    const status = document.querySelector('#status');
+    const results = document.querySelector('#results');
+    const photoContext = photo.getContext('2d');
+    const markedContext = marked.getContext('2d');
+    const size = photo.width;
+    const mask = document.createElement('canvas');
+    mask.width = size;
+    mask.height = size;
+    const maskContext = mask.getContext('2d');
+    let ready = false;
+    let painted = false;
+    let previous = null;
+    let busy = false;
+
+    function syncControls() {
+      upload.disabled = busy;
+      brush.disabled = busy;
+      clear.disabled = !painted || busy;
+      run.disabled = !ready || !painted || busy;
+    }
+
+    function clearMask() {
+      markedContext.clearRect(0, 0, size, size);
+      maskContext.fillStyle = '#000';
+      maskContext.fillRect(0, 0, size, size);
+      painted = false;
+      syncControls();
+    }
+
+    function point(event) {
+      const box = marked.getBoundingClientRect();
+      return [(event.clientX - box.left) * size / box.width, (event.clientY - box.top) * size / box.height];
+    }
+
+    function drawMask(event) {
+      const next = point(event);
+      for (const [context, color] of [[markedContext, '#f48258'], [maskContext, '#fff']]) {
+        context.lineWidth = Number(brush.value);
+        context.lineCap = 'round';
+        context.strokeStyle = color;
+        context.beginPath();
+        context.moveTo(...previous);
+        context.lineTo(...next);
+        context.stroke();
+      }
+      previous = next;
+      painted = true;
+      syncControls();
+    }
+
+    marked.style.opacity = '0.68';
+    marked.addEventListener('pointerdown', event => {
+      if (!ready || busy || previous || event.button !== 0) return;
+      const [x, y] = point(event);
+      previous = [x + 0.01, y];
+      marked.setPointerCapture(event.pointerId);
+      drawMask(event);
+    });
+    marked.addEventListener('pointermove', event => {
+      if (previous && marked.hasPointerCapture(event.pointerId)) drawMask(event);
+    });
+    marked.addEventListener('lostpointercapture', () => { previous = null; });
+    clear.addEventListener('click', clearMask);
+
+    upload.addEventListener('change', async () => {
+      if (!upload.files.length) return;
+      busy = true;
+      syncControls();
+      try {
+        const source = await createImageBitmap(upload.files[0]);
+        const crop = Math.min(source.width, source.height);
+        photoContext.clearRect(0, 0, size, size);
+        photoContext.drawImage(source, (source.width - crop) / 2, (source.height - crop) / 2, crop, crop, 0, 0, size, size);
+        source.close();
+        ready = true;
+        clearMask();
+        document.querySelector('#empty').hidden = true;
+        results.replaceChildren();
+        status.textContent = `Photo center-cropped to ${size} × ${size}. Draw a mask to continue.`;
+      } catch (error) {
+        status.textContent = 'Choose a photo your browser can decode.';
+      } finally {
+        busy = false;
+        syncControls();
+      }
+    });
+
+    run.addEventListener('click', async () => {
+      busy = true;
+      syncControls();
+      status.textContent = 'Running Telea, the GAN, and two PixelCNN samples…';
+      results.replaceChildren();
+      try {
+        const response = await fetch('/complete', {
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({image:photo.toDataURL('image/png').split(',')[1], mask:mask.toDataURL('image/png').split(',')[1], seed:Number(document.querySelector('#seed').value)})
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error);
+        for (const candidate of data.candidates) {
+          const figure = document.createElement('figure');
+          const image = new Image();
+          image.src = candidate.image;
+          image.alt = candidate.label + ' completion';
+          const link = document.createElement('a');
+          link.href = candidate.image;
+          link.download = candidate.label.replace(/[^\w]+/g, '-').toLowerCase() + '.png';
+          link.textContent = candidate.label;
+          figure.append(image, link);
+          results.append(figure);
+        }
+        status.textContent = 'Four completions. Select a label to save its image.';
+      } catch (error) {
+        status.textContent = error.message;
+      } finally {
+        busy = false;
+        syncControls();
+      }
+    });
+  </script>
+</body>
+</html>

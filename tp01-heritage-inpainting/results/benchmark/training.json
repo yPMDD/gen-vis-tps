@@ -1,0 +1,271 @@
+{
+  "config": {
+    "manifest": "data/zellige_final.csv",
+    "source_dir": "data/raw/wikimedia",
+    "output_dir": "results/benchmark",
+    "checkpoint": "checkpoints/inpainting.pt",
+    "image_size": 128,
+    "seed": 42,
+    "radius": 3.0,
+    "coverages": [
+      0.1,
+      0.2,
+      0.4
+    ],
+    "mask_shapes": [
+      "square",
+      "center",
+      "irregular"
+    ],
+    "preview_sample": "wm-49717188",
+    "batch_size": 16,
+    "training_masks_per_crop": 3,
+    "learning_rate": 0.0005,
+    "gan_epochs": 12,
+    "vq_epochs": 18,
+    "prior_epochs": 12,
+    "gan_channels": 24,
+    "vq_channels": 32,
+    "codes": 32,
+    "embedding_dim": 24,
+    "prior_channels": 32,
+    "prior_layers": 4
+  },
+  "train_crops": 692,
+  "train_cases_per_mask_epoch": 2076,
+  "history": [
+    {
+      "stage": "gan",
+      "epoch": 1,
+      "loss": 7.786731001046988
+    },
+    {
+      "stage": "gan",
+      "epoch": 2,
+      "loss": 7.526150853817279
+    },
+    {
+      "stage": "gan",
+      "epoch": 3,
+      "loss": 7.278257989883423
+    },
+    {
+      "stage": "gan",
+      "epoch": 4,
+      "loss": 7.027638919536884
+    },
+    {
+      "stage": "gan",
+      "epoch": 5,
+      "loss": 6.911942228904137
+    },
+    {
+      "stage": "gan",
+      "epoch": 6,
+      "loss": 6.662688504732572
+    },
+    {
+      "stage": "gan",
+      "epoch": 7,
+      "loss": 6.422417079485379
+    },
+    {
+      "stage": "gan",
+      "epoch": 8,
+      "loss": 6.215709466200608
+    },
+    {
+      "stage": "gan",
+      "epoch": 9,
+      "loss": 6.077720895180335
+    },
+    {
+      "stage": "gan",
+      "epoch": 10,
+      "loss": 5.99618239402771
+    },
+    {
+      "stage": "gan",
+      "epoch": 11,
+      "loss": 5.87597689628601
+    },
+    {
+      "stage": "gan",
+      "epoch": 12,
+      "loss": 5.7542322819049545
+    },
+    {
+      "stage": "vqvae",
+      "epoch": 1,
+      "loss": 0.37909800254485826,
+      "active_codes": 32
+    },
+    {
+      "stage": "vqvae",
+      "epoch": 2,
+      "loss": 2.492566615343094,
+      "active_codes": 5
+    },
+    {
+      "stage": "vqvae",
+      "epoch": 3,
+      "loss": 0.9658167159015482,
+      "active_codes": 11
+    },
+    {
+      "stage": "vqvae",
+      "epoch": 4,
+      "loss": 1.1221941154111514,
+      "active_codes": 17
+    },
+    {
+      "stage": "vqvae",
+      "epoch": 5,
+      "loss": 0.9463470903309908,
+      "active_codes": 19
+    },
+    {
+      "stage": "vqvae",
+      "epoch": 6,
+      "loss": 0.738860508935018,
+      "active_codes": 19
+    },
+    {
+      "stage": "vqvae",
+      "epoch": 7,
+      "loss": 0.5118733007799495,
+      "active_codes": 18
+    },
+    {
+      "stage": "vqvae",
+      "epoch": 8,
+      "loss": 0.39983171089129016,
+      "active_codes": 19
+    },
+    {
+      "stage": "vqvae",
+      "epoch": 9,
+      "loss": 0.3370203213258223,
+      "active_codes": 22
+    },
+    {
+      "stage": "vqvae",
+      "epoch": 10,
+      "loss": 0.3731330010023984,
+      "active_codes": 23
+    },
+    {
+      "stage": "vqvae",
+      "epoch": 11,
+      "loss": 0.42427482591433957,
+      "active_codes": 21
+    },
+    {
+      "stage": "vqvae",
+      "epoch": 12,
+      "loss": 0.25534850189631636,
+      "active_codes": 18
+    },
+    {
+      "stage": "vqvae",
+      "epoch": 13,
+      "loss": 0.21254619820551438,
+      "active_codes": 19
+    },
+    {
+      "stage": "vqvae",
+      "epoch": 14,
+      "loss": 0.19070818681608548,
+      "active_codes": 21
+    },
+    {
+      "stage": "vqvae",
+      "epoch": 15,
+      "loss": 0.18038265542550522,
+      "active_codes": 22
+    },
+    {
+      "stage": "vqvae",
+      "epoch": 16,
+      "loss": 0.1748643551360477,
+      "active_codes": 22
+    },
+    {
+      "stage": "vqvae",
+      "epoch": 17,
+      "loss": 0.1739532913674008,
+      "active_codes": 21
+    },
+    {
+      "stage": "vqvae",
+      "epoch": 18,
+      "loss": 0.17556086690588432,
+      "active_codes": 21
+    },
+    {
+      "stage": "pixelcnn",
+      "epoch": 1,
+      "loss": 2.433127411512228
+    },
+    {
+      "stage": "pixelcnn",
+      "epoch": 2,
+      "loss": 1.8587467175263626
+    },
+    {
+      "stage": "pixelcnn",
+      "epoch": 3,
+      "loss": 1.7608301208569452
+    },
+    {
+      "stage": "pixelcnn",
+      "epoch": 4,
+      "loss": 1.7104748597511878
+    },
+    {
+      "stage": "pixelcnn",
+      "epoch": 5,
+      "loss": 1.6809024517352764
+    },
+    {
+      "stage": "pixelcnn",
+      "epoch": 6,
+      "loss": 1.651655595119183
+    },
+    {
+      "stage": "pixelcnn",
+      "epoch": 7,
+      "loss": 1.619830862375406
+    },
+    {
+      "stage": "pixelcnn",
+      "epoch": 8,
+      "loss": 1.603155755996704
+    },
+    {
+      "stage": "pixelcnn",
+      "epoch": 9,
+      "loss": 1.5890713700881371
+    },
+    {
+      "stage": "pixelcnn",
+      "epoch": 10,
+      "loss": 1.566531187754411
+    },
+    {
+      "stage": "pixelcnn",
+      "epoch": 11,
+      "loss": 1.55609530210495
+    },
+    {
+      "stage": "pixelcnn",
+      "epoch": 12,
+      "loss": 1.548667820600363
+    }
+  ],
+  "torch": "2.11.0+cu128",
+  "device": "NVIDIA GeForce RTX 2060 SUPER",
+  "peak_vram_mib": 252.98,
+  "peak_reserved_vram_mib": 340.0,
+  "seconds": 93.44
+}
