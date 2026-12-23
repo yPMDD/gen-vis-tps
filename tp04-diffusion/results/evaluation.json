@@ -1,0 +1,49 @@
+{
+  "config": {
+    "model_config": "configs/model.json",
+    "data_root": "data/raw",
+    "feature_checkpoint": "checkpoints/feature_classifier.pt",
+    "output_dir": "results",
+    "seed": 387,
+    "batch_size": 64,
+    "samples_per_class": 100,
+    "profiles": [
+      {
+        "sampler": "ddpm",
+        "steps": 100,
+        "guidance": 1.0
+      },
+      {
+        "sampler": "ddim",
+        "steps": 10,
+        "guidance": 1.0
+      },
+      {
+        "sampler": "ddim",
+        "steps": 25,
+        "guidance": 1.0
+      },
+      {
+        "sampler": "ddim",
+        "steps": 50,
+        "guidance": 1.0
+      },
+      {
+        "sampler": "ddim",
+        "steps": 100,
+        "guidance": 1.0
+      },
+      {
+        "sampler": "ddim",
+        "steps": 25,
+        "guidance": 2.0
+      }
+    ]
+  },
+  "device": "NVIDIA GeForce RTX 2060 SUPER",
+  "reference_images": 4000,
+  "reference_class_accuracy": 0.9887499809265137,
+  "feature_dimension": 64,
+  "generated_images": 2400,
+  "timing": "Warm-up omitted. Batched throughput includes the full generation call and output transfer. Single-image timing is the median of three calls."
+}

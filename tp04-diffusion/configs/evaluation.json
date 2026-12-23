@@ -1,0 +1,17 @@
+{
+  "model_config": "configs/model.json",
+  "data_root": "data/raw",
+  "feature_checkpoint": "checkpoints/feature_classifier.pt",
+  "output_dir": "results",
+  "seed": 387,
+  "batch_size": 64,
+  "samples_per_class": 100,
+  "profiles": [
+    {"sampler": "ddpm", "steps": 100, "guidance": 1.0},
+    {"sampler": "ddim", "steps": 10, "guidance": 1.0},
+    {"sampler": "ddim", "steps": 25, "guidance": 1.0},
+    {"sampler": "ddim", "steps": 50, "guidance": 1.0},
+    {"sampler": "ddim", "steps": 100, "guidance": 1.0},
+    {"sampler": "ddim", "steps": 25, "guidance": 2.0}
+  ]
+}

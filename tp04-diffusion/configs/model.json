@@ -1,0 +1,15 @@
+{
+  "data_root": "data/raw",
+  "checkpoint": "checkpoints/diffusion.pt",
+  "output_dir": "results",
+  "class_labels": [0, 1, 8, 9],
+  "seed": 42,
+  "timesteps": 100,
+  "channels": 32,
+  "epochs": 16,
+  "batch_size": 128,
+  "learning_rate": 0.0008,
+  "minimum_learning_rate": 0.00015,
+  "condition_dropout": 0.15,
+  "ema_decay": 0.995
+}

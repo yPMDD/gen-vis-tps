@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Diffusion guidée</title>
+  <style>
+    :root { color-scheme:light; font-family:system-ui,sans-serif; color:#231e30; background:#f4f0f6; --rule:#dcd2e3; --accent:#623c7d; --muted:#5e5067; }
+    * { box-sizing:border-box; }
+    body { margin:0; }
+    main { width:min(100% - 48px,1060px); margin:auto; padding:55px 0; }
+    header { margin-bottom:28px; }
+    h1 { font:bold clamp(2.5rem,6vw,4.5rem)/1 Georgia,serif; margin:0 0 12px; letter-spacing:-.05em; }
+    p { margin:0; color:var(--muted); }
+    .workbench { display:grid; grid-template-columns:minmax(250px,340px) 1fr; gap:20px; align-items:stretch; }
+    form, .result { background:#fdfbfe; border:1px solid var(--rule); border-radius:17px; }
+    form { display:grid; grid-template-columns:1fr 1fr; gap:15px; padding:20px; align-content:start; }
+    label { display:grid; gap:7px; font-size:.85rem; font-weight:650; }
+    .wide { grid-column:1/-1; }
+    select, input, button { appearance:none; font:inherit; color:inherit; border-radius:8px; min-height:43px; padding:8px 10px; border:1px solid var(--rule); background:#fff; width:100%; }
+    select { appearance:auto; }
+    button { border-color:var(--accent); background:var(--accent); color:#fff; font-weight:700; cursor:pointer; }
+    button:disabled { opacity:.58; cursor:wait; }
+    .result { min-height:410px; display:grid; grid-template-rows:minmax(0,1fr) auto; }
+    .preview { display:grid; place-items:center; padding:20px; background:#251f2a; color:#efe6f5; border-radius:16px 16px 0 0; min-height:324px; }
+    .preview p { color:#efe6f5; }
+    img { width:min(100%,280px); aspect-ratio:1; image-rendering:pixelated; }
+    .information { display:flex; justify-content:space-between; gap:15px; align-items:center; padding:15px 18px; font-size:.88rem; }
+    .information a { color:var(--accent); white-space:nowrap; font-weight:650; }
+    #duration { display:block; font-weight:700; color:#231e30; margin-top:3px; }
+    [hidden] { display:none !important; }
+    @media (max-width:710px) { main { width:min(100% - 30px,500px); padding-top:32px; } .workbench { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Diffusion guidée</h1>
+      <p>Générez un vêtement Fashion-MNIST et mesurez le temps d’échantillonnage.</p>
+    </header>
+    <div class="workbench">
+      <form id="controls">
+        <label class="wide">Classe <select id="label"><option value="0">T-shirt / haut</option><option value="1">Pantalon</option><option value="2">Sac</option><option value="3" selected>Bottine</option></select></label>
+        <label>Échantillonneur <select id="sampler"><option value="ddpm">DDPM</option><option value="ddim">DDIM</option></select></label>
+        <label>Pas <select id="steps"><option value="100">100</option></select></label>
+        <label>Guidage <select id="guidance"><option value="1">1</option><option value="2">2</option></select></label>
+        <label>Graine <input id="seed" type="number" min="0" max="4294967295" value="42" required></label>
+        <button id="run" type="submit" class="wide">Générer</button>
+      </form>
+      <section class="result" aria-label="Image générée">
+        <div class="preview">
+          <p id="placeholder">L’image générée apparaîtra ici.</p>
+          <img id="output" alt="" hidden>
+        </div>
+        <div class="information">
+          <div aria-live="polite"><p id="status">Sélectionnez les paramètres.</p><p id="duration" hidden></p></div>
+          <a id="download" download="fashion-mnist.png" hidden>Enregistrer le PNG</a>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script>
+    const get = id => document.getElementById(id);
+    const sampler = get('sampler');
+    const steps = get('steps');
+    const duration = get('duration');
+    const status = get('status');
+    const picture = get('output');
+    const download = get('download');
+    sampler.addEventListener('change', () => {
+      const counts = sampler.value === 'ddpm' ? [100] : [10, 25, 50, 100];
+      steps.replaceChildren(...counts.map(count => new Option(count, count)));
+    });
+    get('controls').addEventListener('submit', async event => {
+      event.preventDefault();
+      const request = {label:Number(get('label').value), sampler:sampler.value, steps:Number(steps.value),
+        guidance:Number(get('guidance').value), seed:Number(get('seed').value)};
+      get('run').disabled = true;
+      duration.hidden = true;
+      download.hidden = true;
+      status.textContent = 'Échantillonnage en cours…';
+      try {
+        const reply = await fetch('/sample', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(request)});
+        const data = await reply.json();
+        if (!reply.ok) throw new Error(data.error);
+        picture.src = data.image;
+        picture.alt = `${data.class_name} généré par ${request.sampler.toUpperCase()}`;
+        await picture.decode();
+        get('placeholder').hidden = true;
+        picture.hidden = false;
+        status.textContent = `${data.class_name} · ${request.sampler.toUpperCase()} · ${request.steps} pas · guidage ${request.guidance} · graine ${request.seed}`;
+        duration.textContent = `${data.elapsed_ms.toLocaleString('fr-FR',{maximumFractionDigits:1})} ms`;
+        duration.hidden = false;
+        download.href = data.image;
+        download.download = `fashion-${request.sampler}-${request.steps}-${request.seed}.png`;
+        download.hidden = false;
+      } catch (error) {
+        status.textContent = error.message;
+      } finally {
+        get('run').disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

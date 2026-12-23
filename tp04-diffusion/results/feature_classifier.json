@@ -1,0 +1,37 @@
+{
+  "device": "cpu",
+  "train_samples": 16000,
+  "validation_samples": 2000,
+  "test_samples": 4000,
+  "history": [
+    {
+      "epoch": 1,
+      "loss": 0.22146980464458466,
+      "validation_accuracy": 0.9775000214576721
+    },
+    {
+      "epoch": 2,
+      "loss": 0.05553600937128067,
+      "validation_accuracy": 0.9789999723434448
+    },
+    {
+      "epoch": 3,
+      "loss": 0.04453573748469353,
+      "validation_accuracy": 0.9865000247955322
+    },
+    {
+      "epoch": 4,
+      "loss": 0.0368155837059021,
+      "validation_accuracy": 0.9869999885559082
+    },
+    {
+      "epoch": 5,
+      "loss": 0.03370443359017372,
+      "validation_accuracy": 0.987500011920929
+    }
+  ],
+  "validation_accuracy": 0.987500011920929,
+  "test_accuracy": 0.9887499809265137,
+  "seconds": 14.47,
+  "seed": 923
+}
