@@ -1,0 +1,21 @@
+{
+  "categories": {
+    "chair": {
+      "nearest_heldout_chamfer": 0.010582292452454567,
+      "heldout_coverage": 0.24,
+      "generated_pair_chamfer": 0.01405683159828186
+    },
+    "table": {
+      "nearest_heldout_chamfer": 0.01124417781829834,
+      "heldout_coverage": 0.18666666666666668,
+      "generated_pair_chamfer": 0.016702750697731972
+    }
+  },
+  "seconds": 25.60606039999766,
+  "peak_reserved_mib": 538.0,
+  "device": "cuda",
+  "torch": "2.11.0+cu128",
+  "epochs": 24,
+  "seed": 42,
+  "samples_per_category": 32
+}

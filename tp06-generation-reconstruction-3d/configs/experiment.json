@@ -1,0 +1,8 @@
+{
+  "seed": 42,
+  "shape_epochs": 24,
+  "scene_steps": 2400,
+  "scene_splats": 3600,
+  "scene_keep_fraction": 0.65,
+  "scene_test_stride": 8
+}

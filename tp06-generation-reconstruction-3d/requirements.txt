@@ -1,0 +1,7 @@
+numpy==2.4.6
+Pillow>=10,<13
+requests>=2.32,<3
+trimesh==5.2.6
+pycolmap==4.2.1
+imageio-ffmpeg>=0.6,<1
+reportlab>=4.4,<5

@@ -1,0 +1,32 @@
+{
+  "run": {
+    "device": "cuda",
+    "torch": "2.11.0+cu128",
+    "train_views": 48,
+    "test_views": 7,
+    "steps": 2400,
+    "seed": 42,
+    "seconds": 40.092347800000425,
+    "peak_reserved_mib": 196.0,
+    "width": 160,
+    "height": 120
+  },
+  "summary": {
+    "full": {
+      "psnr_db": 19.91590197289705,
+      "seconds": 0.07949038571262333,
+      "splats": 3600.0,
+      "bytes": 145022.0,
+      "fps": 12.580137724016563,
+      "peak_allocated_mib": 78.95458984375
+    },
+    "compressed": {
+      "psnr_db": 19.641830369328066,
+      "seconds": 0.055450357141775646,
+      "splats": 2340.0,
+      "bytes": 43171.0,
+      "fps": 18.034148949540523,
+      "peak_allocated_mib": 62.12841796875
+    }
+  }
+}

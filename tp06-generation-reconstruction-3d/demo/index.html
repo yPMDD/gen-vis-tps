@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D generation and reconstruction</title>
+<style>
+  :root { color-scheme: dark; font: 16px system-ui; background: #101822; color: #f4f0e8 }
+  body { max-width: 1120px; margin: 3rem auto; padding: 0 1.25rem }
+  h1 { font: 2.8rem Georgia; margin: 0 0 2rem }
+  h2 { font: 1.6rem Georgia; margin: 0 0 1rem }
+  main { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 2rem }
+  canvas, video { display: block; width: 100%; background: #141e2a; border-radius: .7rem }
+  form { display: flex; gap: 1rem; margin: 1rem 0; flex-wrap: wrap }
+  select, input { margin-left: .3rem }
+  a { color: #84c9b2 }
+</style>
+<h1>3D generation and reconstruction</h1>
+<main>
+  <section>
+    <h2>Generated point cloud</h2>
+    <canvas width="480" height="360" id="cloud" aria-label="Generated point cloud"></canvas>
+    <form>
+      <label>Object <select id="category"><option>chair</option><option>table</option></select></label>
+      <label>Sample <select id="sample"></select></label>
+      <label>Rotation <input id="angle" type="range" min="0" max="360" value="35"></label>
+    </form>
+    <p id="status" role="status"></p>
+  </section>
+  <section>
+    <h2>Reconstructed T-Rex scene</h2>
+    <video controls preload="metadata" src="flythrough.mp4"></video>
+    <p>Rendered with the compressed Gaussian scene. Source photography from LLFF, CC BY 3.0. <a href="https://bmild.github.io/llff/">LLFF project</a></p>
+  </section>
+</main>
+<script>
+const canvas = document.querySelector("#cloud");
+const ctx = canvas.getContext("2d");
+const category = document.querySelector("#category");
+const sample = document.querySelector("#sample");
+const angle = document.querySelector("#angle");
+const status = document.querySelector("#status");
+let shapes;
+function draw() {
+  if (!shapes) return;
+  const theta = angle.value * Math.PI / 180;
+  const rotated = shapes[category.value][sample.value].map(([x, y, z]) => {
+    const horizontal = x * Math.cos(theta) - y * Math.sin(theta);
+    const depth = x * Math.sin(theta) + y * Math.cos(theta);
+    return [horizontal, z - .27 * depth, depth];
+  }).sort((first, second) => first[2] - second[2]);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  for (const [x, y, depth] of rotated) {
+    ctx.fillStyle = category.value === "chair" ? "#80c8ad" : "#ffd28b";
+    ctx.globalAlpha = .55 + .24 * depth;
+    ctx.fillRect(canvas.width / 2 + x * 155, canvas.height / 2 - y * 155, 3, 3);
+  }
+}
+for (const control of [category, sample, angle]) control.addEventListener("input", draw);
+fetch("shapes.json").then(response => {
+  if (!response.ok) throw Error("Generate the demo assets with python -m demo.build.");
+  return response.json();
+}).then(data => {
+  shapes = data;
+  for (const index of shapes.chair.keys()) sample.add(new Option(String(index + 1), index));
+  draw();
+}).catch(error => { status.textContent = error.message; });
+</script>
+</html>
