@@ -1,0 +1,22 @@
+{
+  "base_model": "segmind/tiny-sd",
+  "base_revision": "cad0bd7495fa6c4bcca01b19a723dc91627fe84f",
+  "base_use_safetensors": false,
+  "manifest": "data/manifest.csv",
+  "output_dir": "results",
+  "resolution": 512,
+  "ranks": [4, 16],
+  "checkpoint_steps": [60, 120],
+  "variants": {
+    "r4-s60": "checkpoints/r4-s60",
+    "r4-s120": "checkpoints/r4-s120",
+    "r16-s60": "checkpoints/r16-s60",
+    "r16-s120": "checkpoints/r16-s120"
+  },
+  "seed": 42,
+  "learning_rate": 0.0002,
+  "precompute_batch_size": 4,
+  "inference_steps": 20,
+  "guidance_scale": 7.0,
+  "target_modules": ["to_q", "to_k", "to_v", "to_out.0"]
+}

@@ -1,0 +1,28 @@
+{
+  "model_config": "configs/model.json",
+  "manifest": "data/manifest.csv",
+  "output_dir": "results",
+  "sample_dir": "data/raw/evaluation",
+  "clip_model": "openai/clip-vit-base-patch32",
+  "clip_revision": "3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268",
+  "seeds": [151, 363],
+  "steps": 16,
+  "strength": 1.0,
+  "variants": ["base", "r4-s60", "r4-s120", "r16-s60", "r16-s120"],
+  "prompts": [
+    {"id": "cedar_rosettes", "label": "Dark cedar rosettes", "text": "A centered documentary photograph of a dark carved cedar double door with eight-point geometric rosettes in a Moroccan riad."},
+    {"id": "green_medina", "label": "Green medina doorway", "text": "A green painted carved wooden door in a narrow Moroccan medina alley, with weathered clay walls and iron studs."},
+    {"id": "red_kasbah", "label": "Red kasbah door", "text": "A close-up of a small reddish-brown carved plank door in an earthen Moroccan kasbah, sunlit, with simple diamond carving."},
+    {"id": "arched_palace", "label": "Palace horseshoe arch", "text": "A straight-on photo of a tall ornate Moroccan carved wooden palace door inside a carved stone horseshoe arch."},
+    {"id": "blue_studs", "label": "Blue door with iron studs", "text": "A cobalt-blue Moroccan wooden door with carved geometric panels and round iron studs, against a white limewashed wall."},
+    {"id": "zellige_border", "label": "Door with zellige border", "text": "A richly carved brown wooden Moroccan courtyard door framed by blue and white zellige tiles, in even daylight."},
+    {"id": "floral_detail", "label": "Floral carving close-up", "text": "A tight photographic detail of fine floral relief carving on a traditional Moroccan wooden door, warm cedar and worn edges."},
+    {"id": "twilight_vault", "label": "Door in shaded arch", "text": "A dark carved wooden door at the end of a shaded Moroccan stone passage, with brass handles and a soft strip of evening light."}
+  ],
+  "distractors": [
+    "A modern glass office entrance with a silver steel frame.",
+    "An overhead photograph of a patterned tiled floor with no doorway.",
+    "A wide white metal garage door on a modern suburban house.",
+    "A freestanding blue painted metal garden gate surrounded by trees."
+  ]
+}

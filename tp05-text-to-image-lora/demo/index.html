@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Portes sculptées</title>
+  <style>
+    :root { color-scheme:light; font-family:system-ui,sans-serif; color:#31241e; background:#f6efe6; --rule:#e0d2c3; --accent:#97472e; --muted:#65534a; }
+    * { box-sizing:border-box; }
+    body { margin:0; }
+    main { width:min(100% - 56px,1150px); margin:auto; padding:42px 0; }
+    header { margin-bottom:23px; }
+    h1 { font:bold clamp(2.6rem,6vw,4.6rem)/1 Georgia,serif; margin:0 0 9px; letter-spacing:-.05em; }
+    p { margin:0; color:var(--muted); }
+    .workspace { display:grid; grid-template-columns:minmax(255px,315px) 1fr; gap:15px; align-items:start; }
+    form, figure { background:#fffaf5; border:1px solid var(--rule); border-radius:12px; }
+    form { display:grid; gap:13px; padding:17px; }
+    label { display:grid; gap:6px; font-size:.84rem; font-weight:650; }
+    .two { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    textarea, select, input:not([type=range]), button { min-width:0; width:100%; min-height:39px; padding:8px; border:1px solid var(--rule); border-radius:8px; background:#fffdfb; color:inherit; font:inherit; }
+    textarea { resize:vertical; min-height:96px; }
+    button { border:1px solid var(--accent); background:var(--accent); color:white; font-size:.92rem; font-weight:700; cursor:pointer; }
+    button:disabled { opacity:.55; cursor:wait; }
+    input[type=range] { width:100%; accent-color:var(--accent); }
+    .range-label { display:flex; justify-content:space-between; }
+    .pair { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    figure { margin:0; overflow:hidden; }
+    .canvas { aspect-ratio:1; display:grid; place-items:center; background:#eee0d1; color:var(--muted); }
+    .canvas img { width:100%; height:100%; object-fit:contain; display:block; }
+    figcaption { min-height:43px; padding:11px 12px; display:flex; justify-content:space-between; gap:9px; align-items:center; font-size:.85rem; }
+    figcaption a { color:var(--accent); font-weight:650; }
+    #status { padding:3px 0; font-size:.82rem; min-height:1.35rem; }
+    [hidden] { display:none !important; }
+    @media(max-width:760px) { main { width:calc(100% - 32px); padding-top:27px; } .workspace { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header><h1>Portes sculptées</h1><p>Comparez la base texte-image et l’adaptation LoRA avec le même texte et la même graine.</p></header>
+    <div class="workspace">
+      <form id="controls">
+        <label>Description <textarea id="prompt" maxlength="360" required>a photograph of a Moroccan carved wooden door with geometric panels and blue tiles, frontal view</textarea></label>
+        <div class="two">
+          <label>Adaptation <select id="variant" required><!-- ADAPTER_OPTIONS --></select></label>
+          <label>Graine <input id="seed" type="number" min="0" max="4294967295" value="42" required></label>
+        </div>
+        <label><span class="range-label">Intensité LoRA <output id="strength-value">1,0</output></span>
+          <input id="strength" type="range" min="0" max="1.5" step="0.05" value="1">
+        </label>
+        <button id="run" type="submit">Générer la comparaison</button>
+        <p id="status" role="status" aria-live="polite">Les deux images utilisent la même graine.</p>
+      </form>
+      <section class="pair" aria-label="Résultats appariés">
+        <figure>
+          <div class="canvas"><span id="base-placeholder">Image de base</span><img id="base" alt="Sortie du modèle de base" hidden></div>
+          <figcaption><strong>Modèle de base</strong><a id="base-download" download="base.png" hidden>PNG</a></figcaption>
+        </figure>
+        <figure>
+          <div class="canvas"><span id="adapted-placeholder">Image adaptée</span><img id="adapted" alt="Sortie adaptée avec LoRA" hidden></div>
+          <figcaption><strong id="adapted-label">Adaptation LoRA</strong><a id="adapted-download" download="lora.png" hidden>PNG</a></figcaption>
+        </figure>
+      </section>
+    </div>
+  </main>
+  <script>
+    const get = id => document.getElementById(id);
+    const localNumber = value => Number(value).toLocaleString('fr-FR', {maximumFractionDigits:2});
+    get('strength').addEventListener('input', () => { get('strength-value').value = localNumber(get('strength').value); });
+    get('controls').addEventListener('submit', async event => {
+      event.preventDefault();
+      const request = {prompt:get('prompt').value, seed:Number(get('seed').value),
+        variant:get('variant').value, strength:Number(get('strength').value)};
+      get('run').disabled = true;
+      get('status').textContent = 'Calcul de la paire en cours…';
+      try {
+        const reply = await fetch('/compare', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(request)});
+        const data = await reply.json();
+        if (!reply.ok) throw new Error(data.error);
+        for (const key of ['base','adapted']) {
+          const image = get(key);
+          image.src = data[key];
+          await image.decode();
+          image.hidden = false;
+          get(`${key}-placeholder`).hidden = true;
+          const link = get(`${key}-download`);
+          link.href = data[key];
+          link.download = `${key}-${request.seed}.png`;
+          link.hidden = false;
+        }
+        get('adapted-label').textContent = `${request.variant} · ${localNumber(request.strength)}`;
+        get('status').textContent = `${data.width} × ${data.height} px · graine ${request.seed} · adaptation ${localNumber(data.adapter_seconds)} s`;
+      } catch (error) {
+        get('status').textContent = error.message;
+      } finally {
+        get('run').disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
